@@ -4,6 +4,7 @@ Handles loading and saving configuration from ~/.config/metabasecli/config.toml
 """
 
 import os
+import tomllib
 from pathlib import Path
 
 from .models.auth import AuthConfig, AuthMethod
@@ -76,17 +77,8 @@ def _load_file_config(profile: str) -> dict:
         return {}
 
     try:
-        import tomllib
-
         with open(config_path, "rb") as f:
             all_config = tomllib.load(f)
-            return all_config.get(profile, {})
-    except ImportError:
-        # Python < 3.11 fallback
-        import tomli
-
-        with open(config_path, "rb") as f:
-            all_config = tomli.load(f)
             return all_config.get(profile, {})
     except Exception as e:
         raise ConfigError(f"Failed to load config file: {e}") from e
@@ -143,16 +135,8 @@ def save_config(config: AuthConfig, profile: str = "default") -> None:
     # Load existing config
     existing = {}
     if config_path.exists():
-        try:
-            import tomllib
-
-            with open(config_path, "rb") as f:
-                existing = tomllib.load(f)
-        except ImportError:
-            import tomli
-
-            with open(config_path, "rb") as f:
-                existing = tomli.load(f)
+        with open(config_path, "rb") as f:
+            existing = tomllib.load(f)
 
     # Update profile
     profile_config = {

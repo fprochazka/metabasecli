@@ -248,10 +248,7 @@ def logout(
 
     config_path = get_config_path()
     if config_path.exists():
-        try:
-            import tomllib
-        except ImportError:
-            import tomli as tomllib
+        import tomllib
 
         with open(config_path, "rb") as f:
             all_config = tomllib.load(f)
