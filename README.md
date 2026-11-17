@@ -454,18 +454,22 @@ uv tool install -e /path/to/metabasecli --force
 # Setup
 git clone <repo>
 cd metabasecli
-uv sync
+uv sync --dev
 
 # Run locally
 uv run metabase --help
 
-# Lint and format
-uv run ruff check src/ --fix
-uv run ruff format src/
+# Lint, type check and test, the same checks CI runs
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+uv run pytest
 
 # Refresh the version-scoped Metabase API docs under docs/api/ (downloads from GitHub)
 uv run python scripts/fetch_api_docs.py all
 ```
+
+`uv run ruff format .` fixes the formatting and `uv run ruff check --fix .` fixes what ruff can fix by itself. CI runs the tests on Python 3.12 to 3.15; the tests need no Metabase instance.
 
 See [docs/metabase-api.md](docs/metabase-api.md) for how the API spec is sourced per Metabase version.
 
