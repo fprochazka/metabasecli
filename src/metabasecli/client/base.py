@@ -7,7 +7,7 @@ including authentication, session management, and automatic session refresh.
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import httpx
 
@@ -42,7 +42,7 @@ class MetabaseAPIError(Exception):
         self,
         message: str,
         status_code: int | None = None,
-        response: dict | None = None,
+        response: dict[str, Any] | None = None,
     ):
         super().__init__(message)
         self.status_code = status_code
@@ -169,12 +169,12 @@ class BaseClient:
         finally:
             self._refreshing_session = False
 
-    def _safe_json(self, response: httpx.Response) -> dict | None:
+    def _safe_json(self, response: httpx.Response) -> dict[str, Any] | None:
         """Safely parse JSON from response, returning None if not JSON."""
         if not response.content:
             return None
         try:
-            return response.json()
+            return cast("dict[str, Any] | None", response.json())
         except (ValueError, UnicodeDecodeError):
             return None
 
@@ -233,7 +233,7 @@ class BaseClient:
         client: httpx.Client,
         method: str,
         path: str,
-        params: dict | None = None,
+        params: dict[str, Any] | None = None,
         json: Any | None = None,
     ) -> httpx.Response:
         """Dispatch an HTTP request for any method, sending both params and body.
@@ -260,8 +260,8 @@ class BaseClient:
         self,
         method: str,
         path: str,
-        params: dict | None = None,
-        json: dict | None = None,
+        params: dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None,
     ) -> Any:
         """Make an HTTP request with automatic session refresh on 401.
 
@@ -311,15 +311,15 @@ class BaseClient:
 
         return response
 
-    def get(self, path: str, params: dict | None = None) -> Any:
+    def get(self, path: str, params: dict[str, Any] | None = None) -> Any:
         """Make a GET request."""
         return self._request("GET", path, params=params)
 
-    def post(self, path: str, json: dict | None = None) -> Any:
+    def post(self, path: str, json: dict[str, Any] | None = None) -> Any:
         """Make a POST request."""
         return self._request("POST", path, json=json)
 
-    def put(self, path: str, json: dict | None = None) -> Any:
+    def put(self, path: str, json: dict[str, Any] | None = None) -> Any:
         """Make a PUT request."""
         return self._request("PUT", path, json=json)
 

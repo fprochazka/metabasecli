@@ -4,7 +4,7 @@ Provides commands for listing databases, viewing database details,
 metadata, and schemas.
 """
 
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 from rich.tree import Tree
@@ -183,7 +183,7 @@ def get_metadata(
                 return
 
             # Group tables by schema
-            schemas: dict[str, list] = {}
+            schemas: dict[str, list[dict[str, Any]]] = {}
             for t in tables:
                 schema_name = t.get("schema") or "(no schema)"
                 if schema_name not in schemas:

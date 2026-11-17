@@ -25,7 +25,7 @@ import subprocess
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Annotated, Any, Protocol
+from typing import Annotated, Any, Protocol, cast
 
 import typer
 
@@ -131,22 +131,22 @@ class ApiSource:
     def tree(self) -> list[dict[str, Any]]:
         data = _with_retry(self._client.collections.get_tree)
         _write_cache_json(self._cache_dir / "tree.json", data)
-        return data
+        return cast("list[dict[str, Any]]", data)
 
     def items(self, collection_id: int | str) -> list[dict[str, Any]]:
         data = _with_retry(lambda: self._client.collections.list_items(collection_id, models=_ITEM_MODELS))
         _write_cache_json(self._cache_dir / "items" / f"{collection_id}.json", data)
-        return data
+        return cast("list[dict[str, Any]]", data)
 
     def card(self, card_id: int) -> dict[str, Any]:
         data = _with_retry(lambda: self._client.cards.get(card_id, legacy_mbql=True))
         _write_cache_json(self._cache_dir / "cards" / f"{card_id}.json", data)
-        return data
+        return cast("dict[str, Any]", data)
 
     def dashboard(self, dashboard_id: int) -> dict[str, Any]:
         data = _with_retry(lambda: self._client.dashboards.get(dashboard_id))
         _write_cache_json(self._cache_dir / "dashboards" / f"{dashboard_id}.json", data)
-        return data
+        return cast("dict[str, Any]", data)
 
 
 class CacheSource:
@@ -165,16 +165,16 @@ class CacheSource:
         path = self._cache_dir / "tree.json"
         if not path.exists():
             raise SnapshotCacheError(f"no snapshot cache at {self._cache_dir}; run a full snapshot first")
-        return _read_cache_json(path)
+        return cast("list[dict[str, Any]]", _read_cache_json(path))
 
     def items(self, collection_id: int | str) -> list[dict[str, Any]]:
-        return _read_cache_json(self._cache_dir / "items" / f"{collection_id}.json")
+        return cast("list[dict[str, Any]]", _read_cache_json(self._cache_dir / "items" / f"{collection_id}.json"))
 
     def card(self, card_id: int) -> dict[str, Any]:
-        return _read_cache_json(self._cache_dir / "cards" / f"{card_id}.json")
+        return cast("dict[str, Any]", _read_cache_json(self._cache_dir / "cards" / f"{card_id}.json"))
 
     def dashboard(self, dashboard_id: int) -> dict[str, Any]:
-        return _read_cache_json(self._cache_dir / "dashboards" / f"{dashboard_id}.json")
+        return cast("dict[str, Any]", _read_cache_json(self._cache_dir / "dashboards" / f"{dashboard_id}.json"))
 
 
 def _ensure_cache_gitignore(cache_dir: Path) -> None:
@@ -472,7 +472,7 @@ def snapshot_command(
             source: SnapshotSource = CacheSource(cache_dir)
         else:
             client = ctx.require_auth()
-            base_url = ctx.config.url
+            base_url = client.config.url
             source = ApiSource(client, cache_dir)
         tree = source.tree()
     except Exception as e:

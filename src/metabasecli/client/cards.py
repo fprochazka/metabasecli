@@ -5,7 +5,7 @@ Provides methods for managing Metabase cards (saved questions/queries).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 __all__ = ["CardsClient"]
 
@@ -52,7 +52,7 @@ class CardsClient:
             return response
         # Handle case where API wraps in data
         if isinstance(response, dict) and "data" in response:
-            return response["data"]
+            return cast("list[dict[str, Any]]", response["data"])
         return []
 
     def get(self, card_id: int, legacy_mbql: bool = False) -> dict[str, Any]:
@@ -71,12 +71,12 @@ class CardsClient:
             Card dictionary with full details.
         """
         params = {"legacy-mbql": "true"} if legacy_mbql else None
-        return self._client.get(f"/card/{card_id}", params=params)
+        return cast("dict[str, Any]", self._client.get(f"/card/{card_id}", params=params))
 
     def run(
         self,
         card_id: int,
-        parameters: dict | None = None,
+        parameters: dict[str, Any] | None = None,
         limit: int | None = None,
     ) -> dict[str, Any]:
         """Execute a card's query and return results.
@@ -101,7 +101,7 @@ class CardsClient:
         if limit is not None:
             body["limit"] = limit
 
-        return self._client.post(f"/card/{card_id}/query", json=body if body else None)
+        return cast("dict[str, Any]", self._client.post(f"/card/{card_id}/query", json=body if body else None))
 
     def create(self, card_data: dict[str, Any]) -> dict[str, Any]:
         """Create a new card.
@@ -114,7 +114,7 @@ class CardsClient:
         Returns:
             Created card dictionary.
         """
-        return self._client.post("/card", json=card_data)
+        return cast("dict[str, Any]", self._client.post("/card", json=card_data))
 
     def update(self, card_id: int, card_data: dict[str, Any]) -> dict[str, Any]:
         """Update an existing card.
@@ -128,7 +128,7 @@ class CardsClient:
         Returns:
             Updated card dictionary.
         """
-        return self._client.put(f"/card/{card_id}", json=card_data)
+        return cast("dict[str, Any]", self._client.put(f"/card/{card_id}", json=card_data))
 
     def archive(self, card_id: int) -> dict[str, Any]:
         """Archive a card (soft delete).
@@ -141,7 +141,7 @@ class CardsClient:
         Returns:
             Updated card dictionary.
         """
-        return self._client.put(f"/card/{card_id}", json={"archived": True})
+        return cast("dict[str, Any]", self._client.put(f"/card/{card_id}", json={"archived": True}))
 
     def delete(self, card_id: int) -> None:
         """Permanently delete a card.

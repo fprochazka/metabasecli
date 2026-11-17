@@ -5,7 +5,8 @@ Provides methods for listing, retrieving, and syncing databases in Metabase.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+import builtins
+from typing import TYPE_CHECKING, Any, cast
 
 __all__ = ["DatabasesClient"]
 
@@ -38,7 +39,7 @@ class DatabasesClient:
 
         # The API returns {"data": [...]} for list endpoints
         if isinstance(response, dict) and "data" in response:
-            return response["data"]
+            return cast("list[dict[str, Any]]", response["data"])
         # Fallback if it returns a list directly
         if isinstance(response, list):
             return response
@@ -69,7 +70,7 @@ class DatabasesClient:
         elif include_tables:
             params["include"] = "tables"
 
-        return self._client.get(f"/database/{database_id}", params=params if params else None)
+        return cast("dict[str, Any]", self._client.get(f"/database/{database_id}", params=params if params else None))
 
     def get_metadata(
         self,
@@ -91,9 +92,11 @@ class DatabasesClient:
         if include_hidden:
             params["include_hidden"] = "true"
 
-        return self._client.get(f"/database/{database_id}/metadata", params=params if params else None)
+        return cast(
+            "dict[str, Any]", self._client.get(f"/database/{database_id}/metadata", params=params if params else None)
+        )
 
-    def list_schemas(self, database_id: int) -> list[str]:
+    def list_schemas(self, database_id: int) -> builtins.list[str]:
         """List all schemas in a database.
 
         Makes a GET request to /api/database/:id/schemas.
@@ -121,4 +124,4 @@ class DatabasesClient:
         Returns:
             Response from the sync request.
         """
-        return self._client.post(f"/database/{database_id}/sync_schema")
+        return cast("dict[str, Any]", self._client.post(f"/database/{database_id}/sync_schema"))

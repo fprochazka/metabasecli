@@ -41,13 +41,13 @@ def _find_matches(
 
 def _collect_ancestor_ids(
     nodes: list[dict[str, Any]],
-    target_ids: set[int | str],
-) -> set[int | str]:
+    target_ids: set[int | str | None],
+) -> set[int | str | None]:
     """Find all ancestor node IDs that are on the path to any target node.
 
     Returns the set of IDs (including targets themselves) that should be shown in the tree.
     """
-    result: set[int | str] = set()
+    result: set[int | str | None] = set()
 
     def _walk(node: dict[str, Any]) -> bool:
         node_id = node.get("id")
@@ -74,9 +74,9 @@ def _collect_ancestor_ids(
 def _collect_descendants_to_depth(
     node: dict[str, Any],
     depth: int,
-) -> set[int | str]:
+) -> set[int | str | None]:
     """Collect IDs of all descendants up to `depth` levels below the given node."""
-    result: set[int | str] = set()
+    result: set[int | str | None] = set()
     if depth <= 0:
         return result
 
@@ -90,9 +90,9 @@ def _collect_descendants_to_depth(
 
 def _build_visible_ids(
     tree: list[dict[str, Any]],
-    match_ids: set[int | str],
+    match_ids: set[int | str | None],
     levels: int,
-) -> set[int | str]:
+) -> set[int | str | None]:
     """Build the full set of node IDs that should be visible.
 
     This includes:
@@ -119,7 +119,7 @@ def _build_visible_ids(
 
 def _build_path_by_key(
     tree: list[dict[str, Any]],
-    target_id: int | str,
+    target_id: int | str | None,
     key: str,
 ) -> list[Any]:
     """Build the path from root to a node as a list of values for the given key.
@@ -150,7 +150,7 @@ def _build_path_by_key(
 
 def _build_path(
     tree: list[dict[str, Any]],
-    target_id: int | str,
+    target_id: int | str | None,
 ) -> list[str]:
     """Build the path from root to a node as a list of names."""
     return _build_path_by_key(tree, target_id, "name")
@@ -158,7 +158,7 @@ def _build_path(
 
 def _build_path_ids(
     tree: list[dict[str, Any]],
-    target_id: int | str,
+    target_id: int | str | None,
 ) -> list[int | str]:
     """Build the path from root to a node as a list of IDs."""
     return _build_path_by_key(tree, target_id, "id")
@@ -166,8 +166,8 @@ def _build_path_ids(
 
 def _render_tree_human(
     tree_data: list[dict[str, Any]],
-    match_ids: set[int | str] | None,
-    visible_ids: set[int | str] | None,
+    match_ids: set[int | str | None] | None,
+    visible_ids: set[int | str | None] | None,
 ) -> Tree:
     """Render API tree data as a Rich Tree.
 
@@ -206,8 +206,8 @@ def _render_tree_human(
 
 def _build_json_tree(
     tree_data: list[dict[str, Any]],
-    visible_ids: set[int | str] | None,
-    match_ids: set[int | str] | None,
+    visible_ids: set[int | str | None] | None,
+    match_ids: set[int | str | None] | None,
 ) -> list[dict[str, Any]]:
     """Build a filtered tree structure for JSON output."""
     result = []

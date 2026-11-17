@@ -5,7 +5,7 @@ Provides methods for login, logout, and session validation against the Metabase 
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import httpx
 
@@ -39,7 +39,7 @@ class AuthClient:
             headers={"Content-Type": "application/json"},
             timeout=HTTP_TIMEOUT_SECONDS,
         )
-        return self._client._handle_response(response)
+        return cast("dict[str, Any]", self._client._handle_response(response))
 
     def logout(self, session_id: str) -> None:
         """Invalidate the specified session.
@@ -70,7 +70,7 @@ class AuthClient:
         Returns:
             Session properties including user info.
         """
-        return self._client.get("/session/properties")
+        return cast("dict[str, Any]", self._client.get("/session/properties"))
 
     def get_current_user(self) -> dict[str, Any]:
         """Get information about the currently authenticated user.
@@ -80,7 +80,7 @@ class AuthClient:
         Returns:
             Current user information.
         """
-        return self._client.get("/user/current")
+        return cast("dict[str, Any]", self._client.get("/user/current"))
 
     def validate_session(self) -> bool:
         """Check if the current session is valid.

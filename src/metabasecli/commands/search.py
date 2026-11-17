@@ -5,7 +5,7 @@ cards, dashboards, collections, databases, tables, and more.
 """
 
 from collections import defaultdict
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
@@ -15,7 +15,7 @@ from ..logging import console
 from ..output import filter_items_by_collections, get_collection_path, handle_api_error, output_json
 
 
-def _print_model_group(model_type: str, items: list) -> None:
+def _print_model_group(model_type: str, items: list[dict[str, Any]]) -> None:
     """Print a bullet list of search results for a single model type."""
     console.print(f"[bold cyan]{model_type.upper()}S ({len(items)}):[/bold cyan]")
 
@@ -150,7 +150,7 @@ def search_command(
                 return
 
             # Group results by model type
-            grouped: dict[str, list] = defaultdict(list)
+            grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
             for item in data:
                 model_type = item.get("model", "unknown")
                 grouped[model_type].append(item)

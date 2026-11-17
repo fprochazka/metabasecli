@@ -6,6 +6,7 @@ Handles loading and saving configuration from ~/.config/metabasecli/config.toml
 import os
 import tomllib
 from pathlib import Path
+from typing import Any, cast
 
 from .models.auth import AuthConfig, AuthMethod
 
@@ -69,7 +70,7 @@ def load_config(profile: str = "default") -> AuthConfig | None:
     return config
 
 
-def _load_file_config(profile: str) -> dict:
+def _load_file_config(profile: str) -> dict[str, Any]:
     """Load configuration from the TOML file."""
     config_path = get_config_path()
 
@@ -79,12 +80,12 @@ def _load_file_config(profile: str) -> dict:
     try:
         with open(config_path, "rb") as f:
             all_config = tomllib.load(f)
-            return all_config.get(profile, {})
+            return cast("dict[str, Any]", all_config.get(profile, {}))
     except Exception as e:
         raise ConfigError(f"Failed to load config file: {e}") from e
 
 
-def _apply_env_overrides(file_config: dict) -> AuthConfig | None:
+def _apply_env_overrides(file_config: dict[str, Any]) -> AuthConfig | None:
     """Apply environment variable overrides to file configuration."""
     # Get URL
     url = os.environ.get(ENV_URL, file_config.get("url"))
@@ -159,7 +160,7 @@ def save_config(config: AuthConfig, profile: str = "default") -> None:
     _write_toml(config_path, existing)
 
 
-def _write_toml(path: Path, data: dict) -> None:
+def _write_toml(path: Path, data: dict[str, Any]) -> None:
     """Write data to a TOML file."""
     import tomli_w
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any, cast
 
 from .config import DEFAULT_CONFIG_DIR, ensure_config_dir
 
@@ -29,7 +30,7 @@ def get_cache_path() -> Path:
     return DEFAULT_CACHE_FILE
 
 
-def _load_cache() -> dict:
+def _load_cache() -> dict[str, Any]:
     """Load the cache file, treating any problem as an empty cache."""
     path = get_cache_path()
     if not path.exists():
@@ -105,4 +106,4 @@ def get_instance_version(profile: str, url: str, max_age_hours: int = 24) -> str
     if datetime.now(UTC) - checked > timedelta(hours=max_age_hours):
         return None
 
-    return version
+    return cast("str | None", version)

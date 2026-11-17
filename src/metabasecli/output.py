@@ -8,7 +8,7 @@ import json
 import tempfile
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from .client.base import (
     AuthenticationError,
@@ -43,7 +43,7 @@ def create_export_dir() -> Path:
     return dir_path
 
 
-def write_json_file(dir_path: Path, filename: str, data: dict) -> Path:
+def write_json_file(dir_path: Path, filename: str, data: dict[str, Any]) -> Path:
     """Write data to a JSON file.
 
     Args:
@@ -62,9 +62,9 @@ def write_json_file(dir_path: Path, filename: str, data: dict) -> Path:
 def write_export_file(
     dir_path: Path,
     filename: str,
-    data: dict,
+    data: dict[str, Any],
     export_type: str,
-    source_info: dict | None = None,
+    source_info: dict[str, Any] | None = None,
 ) -> Path:
     """Write an export file with standard envelope.
 
@@ -115,7 +115,7 @@ def write_csv_file(
     return file_path
 
 
-def output_json(data: dict, success: bool = True) -> None:
+def output_json(data: dict[str, Any], success: bool = True) -> None:
     """Output data as JSON to stdout.
 
     Wraps data in the standard response envelope.
@@ -144,10 +144,10 @@ def output_json(data: dict, success: bool = True) -> None:
 def output_error_json(
     code: str,
     message: str,
-    details: dict | None = None,
+    details: dict[str, Any] | None = None,
 ) -> None:
     """Output an error as JSON to stdout."""
-    envelope = {
+    envelope: dict[str, Any] = {
         "success": False,
         "error": {
             "code": code,
@@ -219,7 +219,7 @@ def handle_api_error(e: Exception, json_output: bool, entity_name: str = "Resour
             error_console.print(f"[red]Error: {e}[/red]")
 
 
-def get_item_collection_id(item: dict) -> int | None:
+def get_item_collection_id(item: dict[str, Any]) -> int | None:
     """Return the id of the collection a search/list item lives in.
 
     Items expose their parent collection either as a top-level ``collection_id`` or
@@ -227,14 +227,14 @@ def get_item_collection_id(item: dict) -> int | None:
     """
     collection_id = item.get("collection_id")
     if collection_id is not None:
-        return collection_id
+        return cast("int | None", collection_id)
     collection = item.get("collection")
     if isinstance(collection, dict):
         return collection.get("id")
     return None
 
 
-def filter_items_by_collections(items: list[dict], collection_ids: set[int]) -> list[dict]:
+def filter_items_by_collections(items: list[dict[str, Any]], collection_ids: set[int]) -> list[dict[str, Any]]:
     """Keep only items whose parent collection is one of ``collection_ids``.
 
     The server's ``collection`` search filter matches a whole subtree, so callers pass
@@ -246,7 +246,7 @@ def filter_items_by_collections(items: list[dict], collection_ids: set[int]) -> 
     return [item for item in items if get_item_collection_id(item) in collection_ids]
 
 
-def get_collection_path(item_or_collection: dict) -> str:
+def get_collection_path(item_or_collection: dict[str, Any]) -> str:
     """Get the collection path as a human-readable string.
 
     This works for both:
@@ -265,7 +265,7 @@ def get_collection_path(item_or_collection: dict) -> str:
     return " / ".join(path_parts)
 
 
-def get_collection_path_parts(item_or_collection: dict) -> tuple[str, list[str]]:
+def get_collection_path_parts(item_or_collection: dict[str, Any]) -> tuple[str, list[str]]:
     """Get the collection path as both a formatted string and list of parts.
 
     This works for both:

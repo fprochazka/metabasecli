@@ -5,7 +5,7 @@ Provides methods for managing Metabase collections (folders for organizing conte
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 __all__ = ["CollectionsClient"]
 
@@ -80,7 +80,7 @@ class CollectionsClient:
         Returns:
             Collection dictionary with full details.
         """
-        return self._client.get(f"/collection/{collection_id}")
+        return cast("dict[str, Any]", self._client.get(f"/collection/{collection_id}"))
 
     def list_items(
         self,
@@ -125,7 +125,7 @@ class CollectionsClient:
 
         # The API returns {"data": [...], "total": N, ...}
         if isinstance(response, dict) and "data" in response:
-            return response["data"]
+            return cast("list[dict[str, Any]]", response["data"])
         if isinstance(response, list):
             return response
         return []
@@ -156,7 +156,7 @@ class CollectionsClient:
         if parent_id is not None:
             body["parent_id"] = parent_id
 
-        return self._client.post("/collection", json=body)
+        return cast("dict[str, Any]", self._client.post("/collection", json=body))
 
     def update(
         self,
@@ -189,7 +189,7 @@ class CollectionsClient:
         if parent_id is not None:
             body["parent_id"] = parent_id
 
-        return self._client.put(f"/collection/{collection_id}", json=body)
+        return cast("dict[str, Any]", self._client.put(f"/collection/{collection_id}", json=body))
 
     def archive(self, collection_id: int) -> dict[str, Any]:
         """Archive a collection (soft delete).
@@ -202,4 +202,4 @@ class CollectionsClient:
         Returns:
             Updated collection dictionary.
         """
-        return self._client.put(f"/collection/{collection_id}", json={"archived": True})
+        return cast("dict[str, Any]", self._client.put(f"/collection/{collection_id}", json={"archived": True}))

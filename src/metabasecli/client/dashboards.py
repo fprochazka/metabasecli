@@ -5,7 +5,8 @@ Provides methods for managing Metabase dashboards, including revisions and rever
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+import builtins
+from typing import TYPE_CHECKING, Any, cast
 
 __all__ = ["DashboardsClient"]
 
@@ -44,7 +45,7 @@ class DashboardsClient:
 
         # The API returns {"data": [...]}
         if isinstance(response, dict) and "data" in response:
-            return response["data"]
+            return cast("list[dict[str, Any]]", response["data"])
         if isinstance(response, list):
             return response
         return []
@@ -60,7 +61,7 @@ class DashboardsClient:
         Returns:
             Dashboard dictionary with full details including dashcards.
         """
-        return self._client.get(f"/dashboard/{dashboard_id}")
+        return cast("dict[str, Any]", self._client.get(f"/dashboard/{dashboard_id}"))
 
     def create(self, dashboard_data: dict[str, Any]) -> dict[str, Any]:
         """Create a new dashboard.
@@ -73,7 +74,7 @@ class DashboardsClient:
         Returns:
             Created dashboard dictionary.
         """
-        return self._client.post("/dashboard", json=dashboard_data)
+        return cast("dict[str, Any]", self._client.post("/dashboard", json=dashboard_data))
 
     def update(self, dashboard_id: int, dashboard_data: dict[str, Any]) -> dict[str, Any]:
         """Update an existing dashboard.
@@ -87,7 +88,7 @@ class DashboardsClient:
         Returns:
             Updated dashboard dictionary.
         """
-        return self._client.put(f"/dashboard/{dashboard_id}", json=dashboard_data)
+        return cast("dict[str, Any]", self._client.put(f"/dashboard/{dashboard_id}", json=dashboard_data))
 
     def archive(self, dashboard_id: int) -> dict[str, Any]:
         """Archive a dashboard (soft delete).
@@ -100,7 +101,7 @@ class DashboardsClient:
         Returns:
             Updated dashboard dictionary.
         """
-        return self._client.put(f"/dashboard/{dashboard_id}", json={"archived": True})
+        return cast("dict[str, Any]", self._client.put(f"/dashboard/{dashboard_id}", json={"archived": True}))
 
     def delete(self, dashboard_id: int) -> None:
         """Permanently delete a dashboard.
@@ -112,7 +113,7 @@ class DashboardsClient:
         """
         self._client.delete(f"/dashboard/{dashboard_id}")
 
-    def list_revisions(self, dashboard_id: int) -> list[dict[str, Any]]:
+    def list_revisions(self, dashboard_id: int) -> builtins.list[dict[str, Any]]:
         """List dashboard revisions.
 
         Makes a GET request to the generic /api/revision endpoint keyed by
@@ -147,7 +148,10 @@ class DashboardsClient:
         Returns:
             Reverted dashboard dictionary.
         """
-        return self._client.post(
-            "/revision/revert",
-            json={"entity": "dashboard", "id": dashboard_id, "revision_id": revision_id},
+        return cast(
+            "dict[str, Any]",
+            self._client.post(
+                "/revision/revert",
+                json={"entity": "dashboard", "id": dashboard_id, "revision_id": revision_id},
+            ),
         )

@@ -27,7 +27,7 @@ URL_PATH_PATTERNS = {
 }
 
 
-def parse_metabase_url(url: str) -> tuple[str, int, dict | None] | None:
+def parse_metabase_url(url: str) -> tuple[str, int, dict[str, Any] | None] | None:
     """Parse Metabase URL and return (entity_type, entity_id, extra_info) or None.
 
     Handles both full URLs and paths. Extracts ID from patterns like `123` or `123-slug-text`.
@@ -245,7 +245,7 @@ def _fetch_database(client: "MetabaseClient", database_id: int, schema_name: str
     """
     database = client.databases.get(database_id)
 
-    result = {
+    result: dict[str, Any] = {
         "entity_type": "database",
         "entity_id": database_id,
         "entity": {
