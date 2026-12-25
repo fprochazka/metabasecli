@@ -473,16 +473,9 @@ uv run python scripts/fetch_api_docs.py all
 
 See [docs/metabase-api.md](docs/metabase-api.md) for how the API spec is sourced per Metabase version.
 
-### Commit hooks
+### Private identifiers in commits
 
-The CLI shows what lives in your Metabase instance: its URL, profile names, collection, dashboard and card names, and the SQL of saved questions. All of that ends up in terminals, exported files and snapshots, and from there it can slip into a commit. `scripts/hooks` holds a pre-commit and a commit-msg hook that refuse a commit when a staged line or the commit message matches a private identifier. The identifiers live in a file outside the repository, because listing them here would publish the very strings the hooks exist to keep out. Set it up once per clone:
-
-```bash
-git config core.hooksPath scripts/hooks
-git config hooks.forbiddenPatternsFile ~/.config/git/forbidden-patterns.txt  # any path outside the repo
-```
-
-The file holds one extended regex per line, matched case-insensitively; blank lines and `#` comments are ignored. Until `hooks.forbiddenPatternsFile` points at a file with at least one pattern, both hooks refuse every commit and print how to fix it. The hooks check only the lines a commit adds.
+Exported files and snapshots can carry the URL of your Metabase instance, profile, collection, dashboard and card names, and the SQL of saved questions. [forbidden-patterns-git-hook](https://github.com/fprochazka/forbidden-patterns-git-hook) can refuse commits that contain them.
 
 ### Project Structure
 
